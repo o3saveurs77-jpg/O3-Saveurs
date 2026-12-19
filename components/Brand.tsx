@@ -1,37 +1,22 @@
-/* Emblème & logo de marque — calqué sur le rond de la maquette de référence
- * (o3-saveurs-site-complet.html : `.logo`) : disque terracotta, fin anneau
- * crème proche du bord, "Ô3" en Playfair Display, "SAVEURS" minuscule en
- * dessous en Inter. */
+import Image from "next/image";
+
+/* Emblème & logo de marque. L'emblème est le rond du logo officiel du
+ * restaurant (fourni le 19-12-2026) : `public/brand/embleme-o3-saveurs.png`,
+ * détouré, fond transparent. Le logo complet (rond + « Ô3 Saveurs » + bandeau
+ * des trois cuisines) est dans `public/brand/logo-o3-saveurs.png`. Les icônes
+ * d'onglet et d'écran d'accueil (`app/icon.png`, `app/apple-icon.png`,
+ * `app/favicon.ico`) sont tirées du même rond. */
 
 export function Emblem({ size = 46 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="47" fill="var(--color-primary)" />
-      <circle cx="50" cy="50" r="41" fill="none" stroke="var(--color-panel-2)" strokeWidth="3" />
-      <text
-        x="50"
-        y="55"
-        textAnchor="middle"
-        fontFamily="var(--font-display)"
-        fontWeight="700"
-        fontSize="30"
-        fill="var(--color-panel-2)"
-      >
-        Ô3
-      </text>
-      <text
-        x="50"
-        y="69"
-        textAnchor="middle"
-        fontFamily="var(--font-body)"
-        fontWeight="700"
-        fontSize="8"
-        letterSpacing="2"
-        fill="var(--color-panel-2)"
-      >
-        SAVEURS
-      </text>
-    </svg>
+    <Image
+      src="/brand/embleme-o3-saveurs.png"
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      className="shrink-0 rounded-full"
+    />
   );
 }
 

@@ -60,6 +60,7 @@
  * d'annulation.
  */
 
+import { SITE_URL } from "@/lib/seo";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 import { rowToOrder } from "@/lib/serialize";
@@ -207,8 +208,13 @@ async function journalise(
 function layout(title: string, body: string): string {
   return `
   <div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:560px;margin:auto;color:#2c1d11;background:#f7e9d2;padding:24px;border-radius:16px">
-    <h2 style="margin:0 0 4px;color:#a6243a">Ô 3 Saveurs</h2>
-    <p style="margin:0 0 20px;color:#856a50;font-size:13px">Cuisine du monde · Pontault-Combault</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr>
+      <td style="padding-right:12px"><img src="${SITE_URL}/brand/embleme-o3-saveurs.png" width="52" height="52" alt="Ô 3 Saveurs" style="display:block;border:0"></td>
+      <td>
+        <h2 style="margin:0 0 4px;color:#a6243a">Ô 3 Saveurs</h2>
+        <p style="margin:0;color:#856a50;font-size:13px">Cuisine du monde · Pontault-Combault</p>
+      </td>
+    </tr></table>
     <div style="background:#fff;padding:20px;border-radius:12px">
       <h3 style="margin:0 0 14px;font-size:17px">${escapeHtml(title)}</h3>
       ${body}

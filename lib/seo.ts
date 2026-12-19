@@ -560,10 +560,10 @@ export function restaurantNode(input: {
      * interchange pas : `image` sont les photos du lieu, `logo` est la marque
      * elle-même — c'est cette vignette qui s'affiche dans le panneau de droite
      * et à côté du lien dans les résultats mobiles. Une table dressée n'y a
-     * jamais sa place. `/apple-icon` est l'emblème rendu en PNG 180×180 par
-     * `app/apple-icon.tsx` : une seule source pour l'icône d'onglet, celle du
-     * téléphone et celle du panneau de marque. */
-    logo: abs("/apple-icon"),
+     * jamais sa place. C'est l'emblème du logo officiel, en PNG carré 512×512
+     * (Google demande au moins 112×112) — le même rond que les icônes
+     * d'onglet et d'écran d'accueil. */
+    logo: abs("/brand/embleme-o3-saveurs.png"),
     address: {
       "@type": "PostalAddress",
       streetAddress: profile.street,

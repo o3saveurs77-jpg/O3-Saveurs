@@ -6,7 +6,7 @@
  * de fichier de police à embarquer ni de dépendance réseau au rendu.
  */
 
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { Order } from "@/lib/types";
 import { invoiceHeading, sellerLegalLine, settlementLine, type InvoiceSeller } from "@/lib/invoice";
 import { fmtCents, fmtVatRate, vatBreakdownByRate, formatInvoiceNumber } from "@/lib/money";
@@ -154,10 +154,13 @@ export function InvoiceDocument({
   order,
   seller,
   creditNote,
+  logo,
 }: {
   order: Order;
   seller: InvoiceSeller;
   creditNote?: CreditNote;
+  /** Octets PNG de l'emblème ; à défaut, un rond dessiné le remplace. */
+  logo?: Buffer;
 }) {
   const createdAt = new Date(order.createdAt);
   /* Ventilation par taux — voir `InvoiceClient`, qui rend le même document à
@@ -195,11 +198,16 @@ export function InvoiceDocument({
         ) : null}
         <View style={styles.header}>
           <View style={styles.sellerBlock}>
-            <View style={styles.logoOuter}>
-              <View style={styles.logoInner}>
-                <Text style={styles.logoText}>Ô3</Text>
+            {logo ? (
+              /* eslint-disable-next-line jsx-a11y/alt-text -- Image de @react-pdf : un PDF n'a pas d'attribut alt */
+              <Image src={{ data: logo, format: "png" }} style={{ width: 44, height: 44 }} />
+            ) : (
+              <View style={styles.logoOuter}>
+                <View style={styles.logoInner}>
+                  <Text style={styles.logoText}>Ô3</Text>
+                </View>
               </View>
-            </View>
+            )}
             <View>
               <Text style={styles.sellerName}>
                 {seller.company || `${seller.name} — ${seller.tagline}`}
