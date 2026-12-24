@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SiteChrome } from "@/components/SiteChrome";
 import { CartProvider } from "@/components/cart/CartContext";
@@ -10,19 +10,28 @@ import { SITE_URL } from "@/lib/seo";
 /* Polices alignées sur la maquette de référence du client
    (o3-saveurs-site-complet.html) : Playfair Display pour les titres,
    Inter pour le corps de texte — plus de police script séparée, la
-   maquette n'en utilise aucune. */
-const playfair = Playfair_Display({
-  subsets: ["latin"],
+   maquette n'en utilise aucune.
+   Les fichiers sont dans `app/fonts/` (sous-ensemble latin des polices
+   variables de Google Fonts, licence OFL) plutôt que téléchargés par
+   `next/font/google` à chaque build : le 19-12-2026, Google a répondu au
+   serveur de build de Clever Cloud des adresses sans extension et le
+   déploiement a échoué. Le build ne dépend plus du réseau. */
+const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/playfair-display-latin-italic.woff2", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-playfair",
   display: "swap",
-  weight: ["400", "600", "700", "800"],
-  style: ["normal", "italic"],
+  fallback: ["Georgia", "serif"],
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
+  fallback: ["system-ui", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
