@@ -607,6 +607,12 @@ export interface StatsAlerts {
   unpaid: { count: number; totalCents: number; orders: AlertOrder[] };
   late: { count: number; totalCents: number; orders: AlertOrder[] };
   abandoned: { count: number; totalCents: number; orders: AlertOrder[] };
+  /** Demandes de devis traiteur pas encore traitées (statut `nouveau`). */
+  catering: {
+    count: number;
+    /** Date d'événement la plus proche parmi elles, en ms, si l'une en donne une. */
+    nextEventAt: number | null;
+  };
 }
 
 export interface StatsResponse {

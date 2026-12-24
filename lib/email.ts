@@ -988,7 +988,8 @@ export async function sendCateringInquiryNotify(inquiry: CateringInquiry): Promi
        <p style="margin:0 0 4px">Lieu : ${escapeHtml(inquiry.location)}</p>
        ${inquiry.eventDate ? `<p style="margin:0 0 4px">Date : ${dateFmtLong.format(inquiry.eventDate)}</p>` : ""}
        ${inquiry.guestCount ? `<p style="margin:0 0 4px">Convives : ${inquiry.guestCount}</p>` : ""}
-       ${inquiry.message ? `<p style="margin:12px 0 0;white-space:pre-wrap">${escapeHtml(inquiry.message)}</p>` : ""}`,
+       ${inquiry.message ? `<p style="margin:12px 0 0;white-space:pre-wrap">${escapeHtml(inquiry.message)}</p>` : ""}
+       <p style="margin:16px 0 0"><a href="${SITE_URL}/admin/traiteur" style="display:inline-block;background:#a6243a;color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:8px">Suivre la demande dans le back-office</a></p>`,
       ),
       kind: "traiteur",
       dedupeKey: `traiteur-resto:${inquiry.id}`,

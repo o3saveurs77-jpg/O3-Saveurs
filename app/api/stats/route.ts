@@ -78,7 +78,13 @@ export async function GET(req: Request) {
     createdAt: { lte: abandonedCut },
   };
 
-  const [rows, dishes, lowStock, unpaid, late, abandoned] = await Promise.all([
+  /* Les demandes traiteur n'arrivaient que par e-mail : l'accueil du back-office
+   * n'en disait rien, et une demande pour un mariage le lendemain pouvait
+   * dormir dans la page Traiteur. */
+  const cateringWhere: Prisma.CateringInquiryWhereInput = { status: "nouveau" };
+  const startOfToday = new Date(bounds.day.start);
+
+  const [rows, dishes, lowStock, unpaid, late, abandoned, cateringCount, nextCatering] = await Promise.all([
     prisma.order.findMany({
       where: { createdAt: { gte: new Date(windowStart) } },
       orderBy: { createdAt: "asc" },
@@ -88,6 +94,12 @@ export async function GET(req: Request) {
     alertBucket(unpaidWhere, nowMs),
     alertBucket(lateWhere, nowMs),
     alertBucket(abandonedWhere, nowMs),
+    prisma.cateringInquiry.count({ where: cateringWhere }),
+    prisma.cateringInquiry.findFirst({
+      where: { ...cateringWhere, eventDate: { gte: startOfToday } },
+      orderBy: { eventDate: "asc" },
+      select: { eventDate: true },
+    }),
   ]);
 
   const orders: Order[] = rows.map((r) => rowToOrder(r));
@@ -112,7 +124,16 @@ export async function GET(req: Request) {
     topDishes: topDishes(windowOrders, 8),
     margin: estimatedMargin(windowOrders, costByDish),
     delays: stageDelays(windowOrders),
-    alerts: { lowStock, unpaid, late, abandoned },
+    alerts: {
+      lowStock,
+      unpaid,
+      late,
+      abandoned,
+      catering: {
+        count: cateringCount,
+        nextEventAt: nextCatering?.eventDate?.getTime() ?? null,
+      },
+    },
   };
 
   return NextResponse.json(payload);

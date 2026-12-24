@@ -26,6 +26,28 @@ export function Alerts({ alerts }: { alerts: StatsResponse["alerts"] }) {
     href?: string;
   }[] = [];
 
+  const { catering } = alerts;
+  if (catering.count > 0) {
+    /* Un traiteur se prépare des jours à l'avance : une demande dont
+     * l'événement tombe dans la semaine passe en rouge. */
+    const soon =
+      catering.nextEventAt !== null && catering.nextEventAt - Date.now() < 7 * 24 * 3600_000;
+    const next =
+      catering.nextEventAt !== null
+        ? ` — prochain événement le ${new Date(catering.nextEventAt).toLocaleDateString("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "Europe/Paris",
+          })}`
+        : "";
+    items.push({
+      icon: "sparkle",
+      tone: soon ? "critique" : "attention",
+      text: `${catering.count} demande(s) de devis traiteur à traiter${next}`,
+      href: "/admin/traiteur",
+    });
+  }
   if (alerts.late.count > 0) {
     items.push({
       icon: "clock",
@@ -72,7 +94,8 @@ export function Alerts({ alerts }: { alerts: StatsResponse["alerts"] }) {
     return (
       <p className="flex items-center gap-2 rounded-[var(--radius-card)] border border-line bg-panel px-4 py-3 text-sm font-semibold text-ink">
         <Icon name="check" size={18} className="text-ink" />
-        Rien à signaler : pas de retard, pas d&apos;impayé, pas de stock bas.
+        Rien à signaler : pas de retard, pas d&apos;impayé, pas de stock bas, pas de devis
+        traiteur en attente.
       </p>
     );
   }
