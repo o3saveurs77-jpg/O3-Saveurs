@@ -290,6 +290,8 @@ export const cats: Category[] = [
   { id: "africaine", label: "Saveur d'Afrique de l'Ouest", script: "Saveur d'Afrique de l'Ouest" },
   { id: "grillades", label: "Grillades", script: "Grillades" },
   { id: "sandwichs", label: "Sandwichs", script: "Sandwichs" },
+  /* Les msemen ont aussi leur page à eux, `/msemen` (salés, sucrés, à composer). */
+  { id: "msemen", label: "Msemen", script: "Les Msemen" },
   { id: "accompagnements", label: "Accompagnements", script: "Accompagnements" },
   { id: "boissons", label: "Boissons", script: "Boissons" },
   /* Les canettes et l'eau sont revendues telles quelles : ni la même marge, ni
@@ -315,6 +317,9 @@ export const cats: Category[] = [
  * aucune n'existait au comptoir. */
 export const sauces = ["Sauce Ô3 Verte", "Sauce Ô3 Piquante", "Sans sauce"];
 const rizOpt: SeedDishOption = { name: "Riz", required: true, choices: [{ l: "Riz blanc" }, { l: "Riz rouge" }] };
+
+/** Msemen à garnir soi-même : il a sa propre section sur `/msemen`. */
+export const MSEMEN_A_COMPOSER = "msemen-composer";
 
 // helper de création
 let _id = 0;
@@ -564,6 +569,55 @@ export const items: SeedDish[] = [
    * décale à chaque appel de `D`, identifiant explicite ou non. */
   D({ id: "couscous-vegetarien", cat: "maghreb", name: "Couscous Végétarien", desc: "Semoule roulée maison et ses sept légumes mijotés — courgettes, carottes, navets et pois chiches.", price: 9.9, badge: "Nouveau", photo: "/photos/couscous-vegetarien.jpg", tags: ["Végé", "Mijoté"] }),
   D({ id: "pastilla", cat: "entrees", name: "Pastilla", desc: "Feuilleté croustillant aux amandes effilées, sucré-salé — garniture au choix.", price: 8.9, badge: "Nouveau", photo: "/photos/pastilla.jpg", options: [{ name: "Garniture", required: true, choices: [{ l: "Poulet" }, { l: "Fruits de mer", price: 2 }] }], tags: ["Croustillant", "Sucré-salé"] }),
+
+  /* MSEMEN — carte remise par le restaurant (`Carte_Msemen_O3_Saveurs.pdf`,
+   * décembre 2026). Le tag « Sucré » décide de la section sur `/msemen` ; un
+   * msemen ajouté au back-office sans ce tag se range chez les salés.
+   * En base : `npm run db:msemen`. */
+  D({ id: "msemen-nature", cat: "msemen", name: "Msemen nature", desc: "Crêpe feuilletée marocaine, dorée et croustillante.", price: 4, badge: "Nouveau", photo: "/photos/msemen-nature.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-jambon-fromage", cat: "msemen", name: "Msemen Jambon & Fromage", desc: "Jambon et fromage fondu sur un msemen doré.", price: 7.5, badge: "Nouveau", photo: "/photos/msemen-jambon-fromage.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-caprese", cat: "msemen", name: "Msemen Caprese", desc: "Tomates cerises, mozzarella, basilic et huile d'olive.", price: 7.5, badge: "Nouveau", photo: "/photos/msemen-caprese.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-omelette-fromage", cat: "msemen", name: "Msemen Omelette Fromage", desc: "Omelette aux herbes et fromage fondu.", price: 7.5, badge: "Nouveau", photo: "/photos/msemen-omelette-fromage.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-legumes", cat: "msemen", name: "Msemen Farci aux légumes", desc: "Poivrons, courgettes, carottes et oignons aux épices.", price: 5, badge: "Nouveau", photo: "/photos/msemen-legumes.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-poulet-fume", cat: "msemen", name: "Msemen Poulet fumé", desc: "Poulet fumé et fromage fondu.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-poulet-fume.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-pastrami", cat: "msemen", name: "Msemen Pastrami", desc: "Tranches de pastrami et fromage fondu.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-pastrami.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-chevre-epinards", cat: "msemen", name: "Msemen Chèvre & Épinards", desc: "Fromage de chèvre et épinards, filet d'huile d'olive.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-chevre-epinards.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-thon-epice", cat: "msemen", name: "Msemen Thon épicé fondant", desc: "Thon à la tomate, oignons et piments.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-thon-epice.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-4-fromages", cat: "msemen", name: "Msemen 4 Fromages", desc: "Quatre fromages fondus et gratinés.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-4-fromages.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-omelette-fromage-jambon", cat: "msemen", name: "Msemen Omelette Fromage & Jambon", desc: "Omelette aux herbes, fromage fondu et jambon.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-omelette-fromage-jambon.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-poulet-bbq", cat: "msemen", name: "Msemen Poulet effiloché BBQ", desc: "Poulet effiloché sauce barbecue et oignons rouges.", price: 9.5, badge: "Nouveau", photo: "/photos/msemen-poulet-bbq.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-omelette-saumon", cat: "msemen", name: "Msemen Omelette & Saumon fumé", desc: "Omelette, saumon fumé et aneth.", price: 10, badge: "Nouveau", photo: "/photos/msemen-omelette-saumon.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-viande-hachee-fromage", cat: "msemen", name: "Msemen Viande hachée, fromage", desc: "Viande hachée épicée et fromage fondu.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-viande-hachee-fromage.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-fromage-oignon", cat: "msemen", name: "Msemen Fromage, oignon", desc: "Oignons dorés et fromage fondu.", price: 6.5, badge: "Nouveau", photo: "/photos/msemen-fromage-oignon.jpg", tags: ["Salé"] }),
+  D({ id: "msemen-choco-banane", cat: "msemen", name: "Msemen Choco Banane", desc: "Rondelles de banane et chocolat fondu.", price: 6.5, badge: "Nouveau", photo: "/photos/msemen-choco-banane.jpg", tags: ["Sucré"] }),
+  D({ id: "msemen-fruits-rouges-miel", cat: "msemen", name: "Msemen Fruits rouges & Miel", desc: "Fraises, framboises, mûres, groseilles et miel.", price: 7, badge: "Nouveau", photo: "/photos/msemen-fruits-rouges-miel.jpg", tags: ["Sucré"] }),
+  D({ id: "msemen-amlou-kunafa", cat: "msemen", name: "Msemen Amlou & Kunafa croustillant", desc: "Amlou, kunafa croustillante et amandes effilées.", price: 8, badge: "Nouveau", photo: "/photos/msemen-amlou-kunafa.jpg", tags: ["Sucré"] }),
+  D({ id: "msemen-pistache-dubai", cat: "msemen", name: "Msemen Pistache façon Dubaï", desc: "Crème de pistache, éclats de pistache et kunafa croustillante.", price: 8.5, badge: "Nouveau", photo: "/photos/msemen-pistache-dubai.jpg", tags: ["Sucré"] }),
+  D({
+    id: MSEMEN_A_COMPOSER,
+    cat: "msemen",
+    name: "Msemen à composer",
+    desc: "Un msemen nature, et les garnitures que vous voulez.",
+    price: 4,
+    badge: "Nouveau",
+    photo: "/photos/msemen-nature.jpg",
+    tags: ["Au choix"],
+    // Une option par garniture : elles se cumulent.
+    options: [
+      { name: "Légumes", required: false, choices: [{ l: "Sans" }, { l: "Avec légumes", price: 1 }] },
+      { name: "Poulet", required: false, choices: [{ l: "Sans" }, { l: "Avec poulet", price: 2 }] },
+      { name: "Viande hachée", required: false, choices: [{ l: "Sans" }, { l: "Avec viande hachée", price: 2.5 }] },
+      { name: "Saumon", required: false, choices: [{ l: "Sans" }, { l: "Avec saumon", price: 3 }] },
+      {
+        name: "Boisson en canette",
+        required: false,
+        choices: [
+          { l: "Sans" },
+          ...["Coca-Cola", "Sprite", "Fanta", "Ice Tea", "Orangina", "Tropico"].map((l) => ({ l, price: 1.5 })),
+        ],
+      },
+    ],
+  }),
 ];
 
 /* Options communes aux sandwichs : la sauce au choix et le supplément cheddar,

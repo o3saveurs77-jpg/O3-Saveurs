@@ -72,6 +72,7 @@ export const PUBLIC_ROUTES = [
   { path: "/", label: "Accueil", priority: 1, changeFrequency: "weekly", revised: "2026-08-25" },
   { path: "/carte", label: "La Carte", priority: 0.9, changeFrequency: "weekly", revised: "2026-10-13" },
   { path: "/formules", label: "Nos Formules", priority: 0.8, changeFrequency: "weekly", revised: "2026-10-13" },
+  { path: "/msemen", label: "Les Msemen", priority: 0.8, changeFrequency: "weekly", revised: "2026-12-28" },
   { path: "/traiteur", label: "Traiteur", priority: 0.7, changeFrequency: "monthly", revised: "2026-10-13" },
   { path: "/a-propos", label: "À propos", priority: 0.5, changeFrequency: "monthly", revised: "2026-10-13" },
   { path: "/contact", label: "Contact", priority: 0.6, changeFrequency: "monthly", revised: "2026-10-13" },
@@ -198,6 +199,16 @@ export const PAGE_META = {
       width: 1600,
       height: 1066,
       alt: "Assiette de riz rouge, légumes mijotés et bœuf, servie en formule",
+    },
+  },
+  "/msemen": {
+    description:
+      "Msemen salés, sucrés ou à composer : les crêpes feuilletées marocaines d'Ô 3 Saveurs à Pontault-Combault, à commander en ligne, en livraison ou à emporter.",
+    share: {
+      url: "/photos/msemen-caprese.jpg",
+      width: 1080,
+      height: 1154,
+      alt: "Msemen garni de tomates cerises, mozzarella et basilic, servi sur une table en bois",
     },
   },
   "/traiteur": {

@@ -12,6 +12,7 @@ import { useAuth } from "./providers/AuthContext";
 const LINKS = [
   { href: "/", label: "Accueil" },
   { href: "/carte", label: "La Carte" },
+  { href: "/msemen", label: "Msemen" },
   { href: "/formules", label: "Formules" },
   { href: "/traiteur", label: "Traiteur" },
   { href: "/a-propos", label: "À propos" },
@@ -114,7 +115,11 @@ export function Nav() {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-semibold transition xl:px-4 xl:text-[15px] ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-semibold transition xl:px-3 xl:text-[15px] ${
+                    // De 1024 à 1280 px, sept liens tronquaient le nom du
+                    // restaurant : « Accueil » s'efface, le logo y mène déjà.
+                    l.href === "/" ? "hidden xl:block" : ""
+                  } ${
                     // `text-primary` sur `bg-primary-soft` plafonne à 2,48:1, sous
                     // le seuil WCAG AA. `text-brick` sur le même fond passe.
                     active ? "bg-primary-soft text-brick" : "text-ink hover:bg-panel-2"

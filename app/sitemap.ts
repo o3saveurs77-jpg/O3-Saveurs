@@ -31,8 +31,13 @@ export const revalidate = 3600;
 /** Date de dernière modification par page, quand la base peut la fournir. */
 async function lastModified(): Promise<Record<string, Date>> {
   try {
-    const [dish, formula, sections] = await Promise.all([
+    const [dish, msemen, formula, sections] = await Promise.all([
       prisma.dish.findFirst({ orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }),
+      prisma.dish.findFirst({
+        where: { cat: "msemen" },
+        orderBy: { updatedAt: "desc" },
+        select: { updatedAt: true },
+      }),
       prisma.formula.findFirst({ orderBy: { updatedAt: "desc" }, select: { updatedAt: true } }),
       prisma.pageSection.findMany({
         orderBy: { updatedAt: "desc" },
@@ -42,6 +47,7 @@ async function lastModified(): Promise<Record<string, Date>> {
 
     const out: Record<string, Date> = {};
     if (dish) out["/carte"] = dish.updatedAt;
+    if (msemen) out["/msemen"] = msemen.updatedAt;
     if (formula) out["/formules"] = formula.updatedAt;
     /* `findMany` est trié : la première occurrence d'une page est la plus
        récente, les suivantes sont ignorées. */

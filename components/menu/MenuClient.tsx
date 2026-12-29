@@ -39,7 +39,7 @@ const ENVIES: Envie[] = [
     test: (d) => ["grillades", "africaine", "maghreb"].includes(d.cat),
   },
   { key: "vege", label: "Végé", icon: "leaf", test: (d) => hasTag(d, /végé/i) },
-  { key: "sucre", label: "Sucré", icon: "sparkle", test: (d) => d.cat === "desserts" },
+  { key: "sucre", label: "Sucré", icon: "sparkle", test: (d) => d.cat === "desserts" || d.tags.includes("Sucré") },
   {
     key: "rapide",
     label: "Rapide",

@@ -558,7 +558,7 @@ describe("PAGE_META", () => {
    * figurer dans la phrase que Google affiche. Les pages légales non — on ne
    * cherche pas « CGV Pontault-Combault », et y pousser la ville ferait du
    * remplissage là où il faut de la clarté. */
-  const VITRINE = ["/carte", "/formules", "/traiteur", "/a-propos", "/contact", "/allergenes"];
+  const VITRINE = ["/carte", "/msemen", "/formules", "/traiteur", "/a-propos", "/contact", "/allergenes"];
 
   it("couvre toutes les pages publiques sauf l'accueil", () => {
     // L'accueil tient sa description du layout racine, qui sert aussi de repli

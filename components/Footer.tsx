@@ -122,6 +122,7 @@ export function Footer() {
           <ul className="flex flex-col gap-2.5 text-sm opacity-90">
             <li><Link href="/" className="link-underline">Accueil</Link></li>
             <li><Link href="/carte" className="link-underline">La Carte</Link></li>
+            <li><Link href="/msemen" className="link-underline">Les Msemen</Link></li>
             {/* Lien direct vers le PDF : accessible depuis n'importe quelle page,
                 sans passer par la carte en ligne. */}
             <li>
