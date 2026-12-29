@@ -18,6 +18,7 @@ import { fmtCents } from "@/lib/money";
 import { Icon } from "@/components/Icon";
 import type { StatsResponse } from "@/lib/analytics";
 import { Alerts } from "./overview/Alerts";
+import { Demandes } from "./overview/Demandes";
 import { Today, PeriodTile, Tile } from "./overview/KpiTiles";
 import { BudgetTile } from "./overview/BudgetTile";
 import { Zones } from "./overview/Zones";
@@ -149,6 +150,7 @@ export function Overview() {
         // retrait, sinon la page saute à chaque actualisation.
         <div className={loading ? "space-y-6 opacity-60 transition-opacity" : "space-y-6"}>
           <Alerts alerts={stats.alerts} />
+          <Demandes requests={stats.requests ?? []} />
           <Today period={stats.periods.day} />
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

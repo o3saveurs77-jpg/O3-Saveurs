@@ -613,6 +613,32 @@ export interface StatsAlerts {
     /** Date d'événement la plus proche parmi elles, en ms, si l'une en donne une. */
     nextEventAt: number | null;
   };
+  /** Messages du formulaire de contact pas encore marqués traités. */
+  contact: { count: number };
+  /** Réclamations encore ouvertes ou en cours. */
+  tickets: { count: number };
+  /** Commandes sur commande payées, en attente de l'accord du restaurant. */
+  preorders: { count: number };
+}
+
+/** Une demande client encore à traiter, telle que la vue d'ensemble l'affiche. */
+export interface DashboardRequest {
+  id: string;
+  kind: "contact" | "traiteur" | "reclamation" | "commande";
+  who: string;
+  title: string;
+  excerpt: string;
+  createdAt: number;
+  href: string;
+}
+
+/** Coupe un texte de demande pour la liste, sans couper au milieu d'un mot si possible. */
+export function extraitDemande(texte: string, max = 140): string {
+  const propre = texte.replace(/\s+/g, " ").trim();
+  if (propre.length <= max) return propre;
+  const coupe = propre.slice(0, max);
+  const espace = coupe.lastIndexOf(" ");
+  return `${(espace > 80 ? coupe.slice(0, espace) : coupe).trim()}…`;
 }
 
 export interface StatsResponse {
@@ -633,6 +659,8 @@ export interface StatsResponse {
   margin: MarginEstimate;
   delays: StageDelay[];
   alerts: StatsAlerts;
+  /** Demandes clients encore ouvertes, les plus récentes d'abord. */
+  requests: DashboardRequest[];
 }
 
 // ─── Client : lecture de `/api/orders` ─────────────────────────

@@ -79,6 +79,30 @@ export function Alerts({ alerts }: { alerts: StatsResponse["alerts"] }) {
       href: "/admin/stocks",
     });
   }
+  if (alerts.contact.count > 0) {
+    items.push({
+      icon: "mail",
+      tone: "attention",
+      text: `${alerts.contact.count} message(s) de contact à traiter`,
+      href: "/admin/messages",
+    });
+  }
+  if (alerts.tickets.count > 0) {
+    items.push({
+      icon: "chat",
+      tone: "attention",
+      text: `${alerts.tickets.count} réclamation(s) ouverte(s)`,
+      href: "/admin/sav",
+    });
+  }
+  if (alerts.preorders.count > 0) {
+    items.push({
+      icon: "clock",
+      tone: "critique",
+      text: `${alerts.preorders.count} commande(s) sur commande à valider`,
+      href: "/admin/commandes?filtre=en_attente_validation",
+    });
+  }
   if (alerts.abandoned.count > 0) {
     items.push({
       icon: "cart",
@@ -94,8 +118,8 @@ export function Alerts({ alerts }: { alerts: StatsResponse["alerts"] }) {
     return (
       <p className="flex items-center gap-2 rounded-[var(--radius-card)] border border-line bg-panel px-4 py-3 text-sm font-semibold text-ink">
         <Icon name="check" size={18} className="text-ink" />
-        Rien à signaler : pas de retard, pas d&apos;impayé, pas de stock bas, pas de devis
-        traiteur en attente.
+        Rien à signaler : pas de retard, pas d&apos;impayé, pas de stock bas, pas de message,
+        pas de réclamation, pas de devis traiteur en attente.
       </p>
     );
   }

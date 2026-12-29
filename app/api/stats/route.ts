@@ -23,6 +23,7 @@ import {
   comparePeriod,
   elapsedMinutes,
   estimatedMargin,
+  extraitDemande,
   inRange,
   modeSplit,
   ordersByStatus,
@@ -34,8 +35,10 @@ import {
   topDishes,
   zoneSplit,
   type AlertOrder,
+  type DashboardRequest,
   type StatsResponse,
 } from "@/lib/analytics";
+import { CATERING_EVENT_TYPE_LABEL, type CateringEventType } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +46,8 @@ const DEFAULT_DAYS = 14;
 const MAX_DAYS = 92;
 /** Nombre de commandes détaillées par alerte : au-delà, seul le total compte. */
 const ALERT_SAMPLE = 12;
+/** Demandes montrées sur la vue d'ensemble : le reste se lit dans chaque écran. */
+const REQUEST_SAMPLE = 8;
 
 export async function GET(req: Request) {
   const guard = await requireAdmin();
@@ -82,9 +87,31 @@ export async function GET(req: Request) {
    * n'en disait rien, et une demande pour un mariage le lendemain pouvait
    * dormir dans la page Traiteur. */
   const cateringWhere: Prisma.CateringInquiryWhereInput = { status: "nouveau" };
+  const cateringOpenWhere: Prisma.CateringInquiryWhereInput = {
+    status: { notIn: ["confirme", "decline"] },
+  };
+  const contactWhere: Prisma.ContactMessageWhereInput = { handled: false };
+  const ticketWhere: Prisma.SupportTicketWhereInput = { status: { in: ["ouvert", "en_cours"] } };
+  const preorderWhere: Prisma.OrderWhereInput = { status: "en_attente_validation" };
   const startOfToday = new Date(bounds.day.start);
 
-  const [rows, dishes, lowStock, unpaid, late, abandoned, cateringCount, nextCatering] = await Promise.all([
+  const [
+    rows,
+    dishes,
+    lowStock,
+    unpaid,
+    late,
+    abandoned,
+    cateringCount,
+    nextCatering,
+    contactCount,
+    ticketCount,
+    preorderCount,
+    contactRows,
+    cateringRows,
+    ticketRows,
+    preorderRows,
+  ] = await Promise.all([
     prisma.order.findMany({
       where: { createdAt: { gte: new Date(windowStart) } },
       orderBy: { createdAt: "asc" },
@@ -99,6 +126,39 @@ export async function GET(req: Request) {
       where: { ...cateringWhere, eventDate: { gte: startOfToday } },
       orderBy: { eventDate: "asc" },
       select: { eventDate: true },
+    }),
+    prisma.contactMessage.count({ where: contactWhere }),
+    prisma.supportTicket.count({ where: ticketWhere }),
+    prisma.order.count({ where: preorderWhere }),
+    prisma.contactMessage.findMany({
+      where: contactWhere,
+      orderBy: { createdAt: "desc" },
+      take: REQUEST_SAMPLE,
+      select: { id: true, name: true, subject: true, message: true, createdAt: true },
+    }),
+    prisma.cateringInquiry.findMany({
+      where: cateringOpenWhere,
+      orderBy: { createdAt: "desc" },
+      take: REQUEST_SAMPLE,
+      select: {
+        id: true,
+        customerName: true,
+        eventType: true,
+        message: true,
+        createdAt: true,
+      },
+    }),
+    prisma.supportTicket.findMany({
+      where: ticketWhere,
+      orderBy: { createdAt: "desc" },
+      take: REQUEST_SAMPLE,
+      select: { id: true, customerName: true, subject: true, createdAt: true },
+    }),
+    prisma.order.findMany({
+      where: preorderWhere,
+      orderBy: { createdAt: "desc" },
+      take: REQUEST_SAMPLE,
+      select: { id: true, ref: true, customerName: true, createdAt: true },
     }),
   ]);
 
@@ -133,10 +193,61 @@ export async function GET(req: Request) {
         count: cateringCount,
         nextEventAt: nextCatering?.eventDate?.getTime() ?? null,
       },
+      contact: { count: contactCount },
+      tickets: { count: ticketCount },
+      preorders: { count: preorderCount },
     },
+    requests: demandesEnAttente(contactRows, cateringRows, ticketRows, preorderRows),
   };
 
   return NextResponse.json(payload);
+}
+
+function demandesEnAttente(
+  contacts: { id: string; name: string; subject: string; message: string; createdAt: Date }[],
+  caterings: { id: string; customerName: string; eventType: string; message: string; createdAt: Date }[],
+  tickets: { id: string; customerName: string; subject: string; createdAt: Date }[],
+  preorders: { id: string; ref: string; customerName: string; createdAt: Date }[],
+): DashboardRequest[] {
+  const rows: DashboardRequest[] = [
+    ...contacts.map((m) => ({
+      id: m.id,
+      kind: "contact" as const,
+      who: m.name,
+      title: m.subject.trim() || "Message de contact",
+      excerpt: extraitDemande(m.message),
+      createdAt: m.createdAt.getTime(),
+      href: "/admin/messages",
+    })),
+    ...caterings.map((c) => ({
+      id: c.id,
+      kind: "traiteur" as const,
+      who: c.customerName,
+      title: CATERING_EVENT_TYPE_LABEL[c.eventType as CateringEventType] ?? "Demande traiteur",
+      excerpt: extraitDemande(c.message) || "Demande de devis",
+      createdAt: c.createdAt.getTime(),
+      href: "/admin/traiteur",
+    })),
+    ...tickets.map((t) => ({
+      id: t.id,
+      kind: "reclamation" as const,
+      who: t.customerName,
+      title: t.subject.trim() || "Réclamation",
+      excerpt: "",
+      createdAt: t.createdAt.getTime(),
+      href: "/admin/sav",
+    })),
+    ...preorders.map((o) => ({
+      id: o.id,
+      kind: "commande" as const,
+      who: o.customerName,
+      title: `Commande ${o.ref}`,
+      excerpt: "Plat sur commande : votre accord est attendu.",
+      createdAt: o.createdAt.getTime(),
+      href: "/admin/commandes?filtre=en_attente_validation",
+    })),
+  ];
+  return rows.sort((a, b) => b.createdAt - a.createdAt).slice(0, REQUEST_SAMPLE);
 }
 
 function readDays(req: Request): number {
